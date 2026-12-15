@@ -50,7 +50,11 @@ async function handler(request: NextRequest): Promise<Response> {
   const clientIp =
     request.headers.get("cf-connecting-ip") ??
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (clientIp) headers.set("cf-connecting-ip", clientIp);
+  const proxySecret = getServerEnv().frontendProxySecret;
+  if (clientIp && proxySecret) {
+    headers.set("x-frontend-client-ip", clientIp);
+     headers.set("x-frontend-proxy-secret", proxySecret);
+  }
   const userAgent = request.headers.get("user-agent");
   if (userAgent) headers.set("user-agent", userAgent);
   const turnstile = request.headers.get("x-turnstile-token");
