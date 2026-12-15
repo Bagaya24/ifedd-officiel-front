@@ -1,8 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 
-// Garantit que les fichiers .env sont lus avant d'évaluer cette configuration
-// (sans effet si Next.js les a déjà chargés).
+// Garantit que les fichiers .env sont lus avant d'évaluer cette configuration.
 loadEnvConfig(process.cwd());
 
 interface FilesPattern {
@@ -14,13 +13,14 @@ interface FilesPattern {
 
 /**
  * Hôte des fichiers (images, PDF) servis par le stockage cloud.
- * Il doit être déclaré ici pour que `next/image` accepte de les optimiser.
  */
 function filesRemotePatterns(): FilesPattern[] {
   const raw = process.env.NEXT_PUBLIC_FILES_URL;
   if (!raw) return [];
+
   try {
     const url = new URL(raw);
+
     return [
       {
         protocol: url.protocol.replace(":", "") as "http" | "https",
@@ -36,12 +36,10 @@ function filesRemotePatterns(): FilesPattern[] {
 
 const remotePatterns = filesRemotePatterns();
 
-// Visible au démarrage de `yarn dev` : indique ce que Next.js autorisera pour les images distantes.
-// eslint-disable-next-line no-console
 console.info(
   remotePatterns.length > 0
     ? `[next.config] images distantes autorisées : ${remotePatterns.map((p) => `${p.protocol}://${p.hostname}`).join(", ")}`
-    : "[next.config] ⚠ NEXT_PUBLIC_FILES_URL est absente ou invalide : aucune image distante ne sera autorisée.",
+    : "[next.config] ⚠ NEXT_PUBLIC_FILES_URL est absente ou invalide.",
 );
 
 const securityHeaders = [
@@ -58,15 +56,36 @@ const securityHeaders = [
   },
 ];
 
+// Static Export uniquement en production
+const isProduction = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+
   poweredByHeader: false,
+
+  ...(isProduction && {
+    output: "export",
+    trailingSlash: true,
+  }),
+
   images: {
     remotePatterns,
+    unoptimized: isProduction,
   },
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+
+  // Les headers restent actifs en développement.
+  // En production statique, ils seront configurés dans Nginx.
+  ...(!isProduction && {
+    async headers() {
+      return [
+        {
+          source: "/:path*",
+          headers: securityHeaders,
+        },
+      ];
+    },
+  }),
 };
 
 export default nextConfig;
