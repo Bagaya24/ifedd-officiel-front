@@ -1,89 +1,90 @@
-# IFEDD - Initiative des Femmes Entrepreneurs pour le Développement Durable
+# IFEDD — site officiel (Next.js)
 
-Application web officielle pour l'ONG IFEDD, une organisation dédiée au développement durable et à l'aide humanitaire en République Démocratique du Congo.
+Réécriture du front de l'IFEDD en **Next.js 16 (App Router) + TypeScript strict + yarn**.
+Cette première étape pose les fondations : `types`, `schemas`, `lib`, `api`, `hooks`.
+Le design (pages, composants, styles) vient ensuite.
 
-## 🌟 Fonctionnalités
+## Démarrage
 
-### Interface Publique
-- **Accueil Dynamique** : Présentation de l'organisation, carousel de partenaires, et dernières actualités.
-- **Galerie Multimédia** : Visualisation des photos des activités avec effets de survol et modale d'agrandissement.
-- **Rapports & Publications** : Accès aux rapports d'activités et documents officiels.
-- **Blog / Articles** : Lecture d'articles détaillés avec mise en forme riche.
-- **Responsive Design** : Interface parfaitement adaptée aux mobiles, tablettes et ordinateurs.
-- **SEO Optimisé** : Balises méta dynamiques pour un meilleur référencement et partage sur les réseaux sociaux.
-
-### Administration & Gestion
-- **Authentification Sécurisée** : Système de login/logout pour les administrateurs.
-- **Gestion de Contenu (CRUD)** :
-  - **Articles** : Création et édition avec éditeur de texte riche (Quill).
-  - **Galerie** : Upload et gestion des photos avec légendes.
-  - **Rapports** : Publication de documents PDF avec images de couverture.
-  - **Partenaires** : Gestion des logos et liens des partenaires.
-- **Tableau de Bord** : Interface d'administration unifiée utilisant le composant `DataTable`.
-
-## 🛠 Technologies Utilisées
-
-- **Core** : [React 19](https://react.dev/), [Vite](https://vitejs.dev/)
-- **Style** : [Tailwind CSS 4](https://tailwindcss.com/)
-- **Routing** : [React Router DOM 7](https://reactrouter.com/)
-- **Requêtes HTTP** : [Axios](https://axios-http.com/)
-- **UI Components** :
-  - `@heroicons/react` (Icônes)
-  - `react-slick` & `slick-carousel` (Carousels)
-  - `aos` (Animations au défilement)
-  - `react-spinners` (Indicateurs de chargement)
-- **Éditeur de Texte** : `react-quill-new`, `quill-blot-formatter`
-
-## 🚀 Installation et Démarrage
-
-### Prérequis
-- Node.js (v18+ recommandé)
-- npm ou yarn
-
-### 1. Cloner le projet
 ```bash
-git clone https://github.com/Bagaya24/ifedd-officiel-front/pull/new/version_2
-cd front_v2
+corepack enable            # active yarn (Node >= 20.9, voir .nvmrc)
+yarn set version stable    # (une fois) fixe Yarn 4 et écrit "packageManager"
+yarn install
+cp .env.example .env       # puis renseigner API_URL et NEXT_PUBLIC_FILES_URL
+yarn dev
 ```
 
-### 2. Installer les dépendances
-```bash
-npm install
-```
+| Commande | Rôle |
+|---|---|
+| `yarn dev` / `yarn build` / `yarn start` | Développement, build, production |
+| `yarn typecheck` | `tsc --noEmit` |
+| `yarn lint` | ESLint (config Next.js + TypeScript) shoe|
 
-### 3. Configuration de l'environnement
-Créez un fichier `.env` à la racine du projet et ajoutez les variables suivantes :
+## Variables d'environnement
 
-```env
-VITE_API_URL=votre_url_api_backend
-VITE_CLOUD_URL_FILE=votre_url_serveur_fichiers
-```
+| Variable | Portée | Ancien nom | Rôle |
+|---|---|---|---|
+| `API_URL` | **serveur** | `VITE_URL` | URL du backend (jamais exposée au navigateur) |
+| `NEXT_PUBLIC_FILES_URL` | public | `VITE_CLOUD_URL_FILE` | Base des images / PDF |
+| `NEXT_PUBLIC_SITE_URL` | public | — | URL canonique (SEO, Open Graph) |
+| `NEXT_PUBLIC_GA_ID` | public | (en dur dans `index.html`) | Google Analytics, optionnel |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | — | Clé Turnstile (anti-robot candidature), optionnelle |
 
-### 4. Lancer le serveur de développement
-```bash
-npm run dev
-```
-L'application sera accessible sur `http://localhost:5173`.
-
-### 5. Construire pour la production
-```bash
-npm run build
-```
-
-## 📂 Structure du Projet
+## Architecture
 
 ```
 src/
-├── api/             # Configuration Axios et services (auth, etc.)
-├── components/      # Composants réutilisables (NavBar, Footer, DataTable, Cards...)
-├── constants/       # Données statiques et configurations
-├── hooks/           # Hooks personnalisés (useFetch, usePageSEO...)
-├── pages/           # Pages de l'application (Home, Articles, Admin...)
-├── router/          # Configuration des routes
-└── index.css        # Styles globaux et Tailwind import
+├─ types/          Types du domaine, dérivés des schémas Zod
+├─ schemas/        Contrat d'API (réponses, snake_case → camelCase) + validation des formulaires
+├─ lib/
+│  ├─ api/         Client HTTP : errors, shared (fetchJson), server, browser, endpoints, proxy-rules
+│  ├─ auth/        Cookies de session, JWT (décodage), redirection sûre
+│  └─ …            env, text, sanitize, format, files, pagination, seo, query-client
+├─ api/            Un module par ressource (articles, gallery, rapports, partenaires, session)
+├─ hooks/          Hooks TanStack Query + utilitaires (local storage, media query, pagination…)
+├─ app/            Routes : layout, page provisoire, /api/auth/*, /api/backend
+└─ proxy.ts        Protège /publication/* (ex-« middleware » dans Next 16)
 ```
 
+### Flux de données
 
-## 📄 Licence
+- **Lecture publique** : Server Components → `serverApi` → backend, avec cache Next.js
+  (`revalidate: 300` + tags). Le HTML des articles est nettoyé par `sanitizeRichText`.
+- **Administration / interactions** : composants clients → hooks → `browserApi` →
+  `/api/backend?path=…` → backend. Le proxy ajoute le jeton, valide la route (liste blanche),
+  contrôle l'origine et invalide le cache des pages publiques après chaque mutation.
+- **Authentification** : `/api/auth/login` échange les identifiants contre le jeton du backend
+  et le dépose dans un cookie **httpOnly** (`SameSite=Lax`). Le JavaScript du navigateur ne voit
+  jamais le jeton (fini le `localStorage`).
 
-[IFEDD] - Tous droits réservés.
+Les modules `src/api/*` sont écrits une seule fois contre l'interface `HttpClient`,
+puis branchés sur `serverHttp` ou `browserHttp`.
+
+### Bugs de l'ancien code corrigés par construction
+
+| Avant | Maintenant |
+|---|---|
+| Jeton lu une seule fois au chargement (`Bearer null` après login) | Cookie lu à chaque requête, côté serveur |
+| `formData()` appelé avant sa déclaration (publication sans date) | Date par défaut = jour courant (`todayISO`) |
+| `replaceALL` inexistant | `htmlToPlainText` / `decodeHtmlEntities` |
+| `throw console.error(e)` | `ApiError` typée + `getErrorMessage` |
+| `dangerouslySetInnerHTML` sans filtrage | `sanitizeRichText` (liste blanche, côté serveur) |
+| `…/undefined` dans les `src` d'images | `fileUrl()` renvoie `null` |
+| Pagination 0-indexée et recherche non normalisée | `paginate` 1-indexée, recherche sans accents |
+| Écouteurs `resize` manuels | `useBreakpointValue` |
+
+## Points à confirmer avec le backend
+
+1. **« J'aime »** : l'ancien site appelait le même `add-like` pour aimer et ne plus aimer.
+   Comportement reproduit dans `useArticleLike` (à confirmer : le backend décrémente-t-il ?).
+2. **Pas de `GET articles/{id}`** : `getById` filtre la liste (cache partagé).
+3. **Champs des modèles** déduits de l'ancien code (voir `src/schemas`). Une réponse inattendue
+   lève une `ApiError` de code `INVALID_RESPONSE` au lieu de planter l'interface.
+4. **Limitation de débit** (connexion, commentaires, « j'aime ») : à faire côté backend ou en edge.
+5. `connexion/verify-token/{token}` n'est plus utilisé (jeton dans l'URL) : le backend vérifie
+   le jeton à chaque requête protégée.
+
+## Prochaines étapes
+
+Pages publiques (accueil, articles, galerie, applications), administration `/publication/*`,
+page `/login`, `error.tsx` / `loading.tsx` / `not-found.tsx`, sitemap & robots, tests (Vitest).

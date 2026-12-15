@@ -1,0 +1,6 @@
+﻿# Fichiers et dossiers à ne jamais indexer dans le graphe.
+.yarn/
+node_modules/
+.next/
+graphify-out/
+public/
