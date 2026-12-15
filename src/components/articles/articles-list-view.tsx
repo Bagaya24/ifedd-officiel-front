@@ -44,7 +44,7 @@ export function ArticlesListView({ query, page }: ArticlesListViewProps) {
         <>
             <PageHeader
                 title="Articles"
-                description="Actualités, actions de terrain et résultats de l’IFEDD."
+                description="Actualités, actions de terrain et résultats d’IFEDD."
             >
                 <SearchForm defaultValue={query} />
                 {page.totalItems > 0 && (

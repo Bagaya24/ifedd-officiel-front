@@ -19,7 +19,7 @@ export default function ApplicationsPage() {
         <>
             <PageHeader
                 title="Applications"
-                description="Des outils mobiles conçus par l’IFEDD pour accompagner les groupes communautaires."
+                description="Des outils mobiles conçus par IFEDD pour accompagner les groupes communautaires."
             />
 
             <section aria-label="Nos applications" className="px-5 pb-24 sm:px-8 lg:px-12">

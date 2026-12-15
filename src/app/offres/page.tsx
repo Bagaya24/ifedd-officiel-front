@@ -52,7 +52,7 @@ export default async function OffresPage() {
 
     return (
         <>
-            <PageHeader title="Offres d'emploi" description="Rejoignez les équipes de l’IFEDD.">
+            <PageHeader title="Offres d'emploi" description="Rejoignez les équipes d’IFEDD.">
                 {offres.length > 0 && (
                     <p className="text-sm text-slate-600">
                         {offres.length} {offres.length > 1 ? "offres" : "offre"}
