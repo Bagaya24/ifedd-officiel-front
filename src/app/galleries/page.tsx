@@ -8,7 +8,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
     title: "Galeries",
-    description: "Les moments forts des actions de l’IFEDD en images.",
+    description: "Les moments forts des actions d’IFEDD en images.",
     path: "/galleries",
 });
 

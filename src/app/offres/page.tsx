@@ -9,7 +9,7 @@ import type { Offre } from "@/types";
 
 export const metadata = buildMetadata({
     title: "Offres d'emploi",
-    description: "Rejoignez les équipes de l’IFEDD : postes, stages et missions.",
+    description: "Rejoignez les équipes de IFEDD : postes, stages et missions.",
     path: "/offres",
 });
 

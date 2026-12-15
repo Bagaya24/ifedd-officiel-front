@@ -10,7 +10,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({
     title: "Applications",
     description:
-        "Les applications mobiles de l’IFEDD : gestion financière des groupes communautaires et apprentissage.",
+        "Les applications mobiles d’IFEDD : gestion financière des groupes communautaires et apprentissage.",
     path: "/applications",
 });
 

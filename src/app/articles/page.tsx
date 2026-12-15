@@ -21,7 +21,7 @@ export async function generateMetadata({ searchParams }: ArticlesPageProps): Pro
     const current = parsePageParam(page);
     return buildMetadata({
         title: current > 1 ? `Articles - page ${current}` : "Articles",
-        description: "Actualités, actions de terrain et résultats de l’IFEDD.",
+        description: "Actualités, actions de terrain et résultats d’IFEDD.",
         path: current > 1 ? `/articles?page=${current}`: "/articles",
         // Les pages de résultats de recherche ne doivent pas être indexées.
         noIndex: readQuery(q) !== "",

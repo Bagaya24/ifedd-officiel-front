@@ -51,7 +51,7 @@ export default async function ProjetsPage({
 
     return (
         <>
-            <PageHeader title="Projets" description="Ce que l’IFEDD construit avec les communautés, projet après projet.">
+            <PageHeader title="Projets" description="Ce que IFEDD construit avec les communautés, projet après projet.">
                 <ProjectFilters active={filter} counts={counts} />
                 <p className="mt-5 text-sm text-slate-600">{summaryLabel(filter, visible.length)}</p>
             </PageHeader>
@@ -63,7 +63,7 @@ export default async function ProjetsPage({
                             <EmptyState
                                 icon={<SquaresFourIcon size={30} weight="duotone" aria-hidden="true" />}
                                 title="Aucun projet publié pour l’instant"
-                                description="Les projets de IFEDD apparaîtront ici dès leur publication."
+                                description="Les projets d’IFEDD apparaîtront ici dès leur publication."
                             />
                         ) : (
                             <EmptyState
