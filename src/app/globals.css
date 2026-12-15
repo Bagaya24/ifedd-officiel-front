@@ -1,0 +1,419 @@
+@import "tailwindcss";
+
+:root {
+  /* Hauteur du header sticky : 3.5rem (pilule) + 0.75rem (marge haute). */
+  --header-h: 4.25rem;
+}
+
+/* Police : variable CSS fournie par next/font (voir layout.tsx). */
+@theme inline {
+  --font-sans: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Jetons de design : bleu du site, navy et astérisque jaune du logo. */
+@theme {
+  --color-brand-50: #eef6fd;
+  --color-brand-100: #d9ecff;
+  --color-brand-200: #b6dbfb;
+  --color-brand-300: #84c0f6;
+  --color-brand-400: #4a9fe9;
+  --color-brand-500: #2483cf;
+  --color-brand-600: #1769aa;
+  --color-brand-700: #12548a;
+  --color-brand-800: #0f4370;
+  --color-brand-900: #0c3358;
+
+  --color-navy-900: #00346a;
+  --color-navy-950: #021d3a;
+
+  --color-sun: #fdc43c;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Les ancres (#contact) ne passent pas sous le header sticky. */
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #fff;
+    color: var(--color-slate-800);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 3px;
+  }
+}
+
+/* ------------------------------------------------------------------ Animations
+   Toutes désactivées avec `prefers-reduced-motion` : le contenu s'affiche alors dans son état final. */
+@keyframes hero-line {
+  from {
+    transform: translateY(105%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-photo {
+  from {
+    transform: scale(1.08);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes spin-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* `backwards` : le clip-path disparaît à la fin (sinon backdrop-filter cesserait de fonctionner dans le hero). */
+  .hero-photo {
+    animation: hero-photo 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .hero-line {
+    animation: hero-line 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(0.2s + var(--i, 0) * 0.12s);
+  }
+
+  .hero-fade {
+    animation: hero-fade 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--d, 0.8s);
+  }
+
+  .badge-spin {
+    animation: spin-turn 28s linear infinite;
+  }
+
+  .badge-spin-slow {
+    animation: spin-turn 70s linear infinite;
+  }
+
+  /* Révélations à l'entrée dans l'écran (voir Reveal) */
+  [data-reveal] {
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      clip-path 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="up"][data-state="hidden"] {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  [data-reveal="image"] {
+    clip-path: inset(0 0 0 0 round 2.5rem);
+  }
+
+  [data-reveal="image"][data-state="hidden"] {
+    clip-path: inset(12% 9% 12% 9% round 2.5rem);
+  }
+
+  [data-reveal="image"] img {
+    transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-reveal="image"][data-state="hidden"] img {
+    transform: scale(1.14);
+  }
+
+  /* Texte qui se remplit au scroll : mot i plein quand le « front » p·(n+6) l'a dépassé. */
+  [data-scrub="on"] .scrub-word {
+    opacity: clamp(0.2, calc(0.2 + (var(--p, 1) * (var(--n) + 6) - var(--i)) * 0.45), 1);
+  }
+}
+
+/* ------------------------------------------------------------------ Sections de l'accueil */
+/* Barre d'avancement : pleine largeur sans animation ; se remplit à l'entrée dans l'écran sinon. */
+.progress-fill {
+  width: var(--pct, 0%);
+}
+
+/* Soulignement qui se dessine au survol du lien parent (`group`). */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  padding-bottom: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.group:hover .link-underline,
+.group:focus-visible .link-underline {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-underline {
+    transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .progress-fill {
+    transition: width 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+  }
+
+  [data-state="hidden"] .progress-fill {
+    width: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ Contenu éditorial des articles
+   Met en forme le HTML de l'éditeur (Quill), déjà nettoyé côté serveur. Colonne de 44rem : ~70 caractères par ligne. */
+.prose-ifedd {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+  color: var(--color-slate-700);
+  overflow-wrap: anywhere;
+}
+
+.prose-ifedd>*+* {
+  margin-top: 1.4em;
+}
+
+.prose-ifedd>p:first-child {
+  font-size: 1.25em;
+  line-height: 1.6;
+  color: var(--color-navy-900);
+}
+
+.prose-ifedd h1,
+.prose-ifedd h2 {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-navy-950);
+  margin-top: 2.2em;
+}
+
+.prose-ifedd h3,
+.prose-ifedd h4 {
+  font-size: 1.4rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--color-navy-950);
+  margin-top: 1.9em;
+}
+
+.prose-ifedd strong {
+  font-weight: 600;
+  color: var(--color-navy-950);
+}
+
+.prose-ifedd a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose-ifedd a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.prose-ifedd blockquote {
+  border-left: 3px solid var(--color-sun);
+  padding-left: 1.25rem;
+  font-size: 1.2em;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--color-navy-900);
+}
+
+.prose-ifedd ul,
+.prose-ifedd ol {
+  padding-left: 1.5rem;
+}
+
+.prose-ifedd ul {
+  list-style: disc;
+}
+
+.prose-ifedd ol {
+  list-style: decimal;
+}
+
+.prose-ifedd li+li {
+  margin-top: 0.5em;
+}
+
+/* Quill 2 rend aussi les listes à puces en <ol><li data-list="bullet"> */
+.prose-ifedd li[data-list="bullet"] {
+  list-style: disc;
+}
+
+.prose-ifedd li[data-list="ordered"] {
+  list-style: decimal;
+}
+
+.prose-ifedd .ql-ui {
+  display: none;
+}
+
+.prose-ifedd img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 1.25rem;
+}
+
+.prose-ifedd hr {
+  border: 0;
+  border-top: 1px solid var(--color-slate-200);
+  margin-block: 2.5em;
+}
+
+.prose-ifedd .ql-align-center {
+  text-align: center;
+}
+
+.prose-ifedd .ql-align-right {
+  text-align: right;
+}
+
+.prose-ifedd .ql-align-justify {
+  text-align: justify;
+}
+
+.prose-ifedd .ql-indent-1 {
+  padding-left: 3em;
+}
+
+.prose-ifedd .ql-indent-2 {
+  padding-left: 6em;
+}
+
+.prose-ifedd .ql-indent-3 {
+  padding-left: 9em;
+}
+
+@keyframes like-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.4);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .like-pop {
+    animation: like-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+}
+
+/* ------------------------------------------------------------------ Page applications */
+@keyframes float-slow {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .float-slow {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+}
+
+/* ------------------------------------------------------------------ Défilement des partenaires (marquee) */
+/* Chaque élément porte son propre espacement (padding) : la moitié de la bande mesure exactement la distance parcourue. */
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@keyframes marquee-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: marquee-left var(--marquee-duration, 60s) linear infinite; }
+  .marquee-track[data-direction="right"] { animation-name: marquee-right; }
+  /* Pause : au survol, au clavier (focus dans la bande) et via le bouton. */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
+}
+
+/* Mouvements réduits : pas de défilement, seuls les logos d'origine, centrés et à la ligne. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee { -webkit-mask-image: none; mask-image: none; padding-inline: 1.25rem; }
+  .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
+  .marquee-dup { display: none; }
+}
+
+/* ------------------------------------------------------------------ Éditeur Quill (admin)
+   La préflight Tailwind casse puces/titres/citations de Quill : on les restaure. */
+.ql-editor {
+  min-height: 12rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.ql-editor ol,
+.ql-editor ul {
+  list-style: revert;
+  padding-left: 1.5rem;
+}
+.ql-editor h1 { font-size: 1.875rem; font-weight: 600; }
+.ql-editor h2 { font-size: 1.5rem; font-weight: 600; }
+.ql-editor blockquote {
+  border-left: 3px solid var(--color-slate-300);
+  padding-left: 1rem;
+}
