@@ -13,8 +13,8 @@ export async function POST(request: Request) {
   if (!input.success) return problem(400, "Identifiants invalides.");
 
   try {
-    const { accessToken, username, refreshToken } = await serverApi.auth.login(input.data);
-    await setAuthCookies(accessToken, username, refreshToken);
+    const { accessToken, refreshToken, username } = await serverApi.auth.login(input.data);
+    await setAuthCookies(accessToken, refreshToken, username);
     return noStoreJson({ isAuthenticated: true, username });
   } catch (error) {
     // Toute erreur 4xx du backend = identifiants refusés (message unique, sans fuite d'information).
