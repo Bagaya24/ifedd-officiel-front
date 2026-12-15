@@ -14,7 +14,7 @@ export function LikeButton({ articleId }: { readonly articleId: ResourceId }) {
             onClick={like.toggle}
             disabled={like.isPending}
             aria-pressed={like.isLiked}
-            className="inline-flex h-12 items-center gap-3 rounded-full border border-slate-200 px-5 text-base font-semibold text-navy-950 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-70 aria-pressed:border-rose-200 aria-pressed:bg-rose-50 aria-pressed:text-rose-600 motion-reduce:transition-none"
+            className="inline-flex h-12 items-center gap-1 rounded-full border border-slate-200 px-5 text-base font-semibold text-navy-950 transition-colors hover:border-rose-300 hover:text-rose-600 disabled:opacity-70 aria-pressed:border-rose-200 aria-pressed:bg-rose-50 aria-pressed:text-rose-600 motion-reduce:transition-none"
         >
             <HeartIcon
                 size={22}
