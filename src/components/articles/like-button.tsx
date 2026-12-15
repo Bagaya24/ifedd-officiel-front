@@ -22,7 +22,7 @@ export function LikeButton({ articleId }: { readonly articleId: ResourceId }) {
                 aria-hidden="true"
                 className={cn(like.isLiked && "like-pop")}
             />
-            <span>{like.isLiked ? "Vous aimez" : "J’aime"}</span>
+            <span>{like.isLiked}</span>
             <span className="text-sm font-medium tabular-nums opacity-70">
                 <span className="sr-only">{like.count > 1 ? "Mentions j’aime : " : "Mention j’aime : "}</span>
                 {like.count}
