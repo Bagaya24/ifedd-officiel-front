@@ -1,7 +1,7 @@
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
 
-// Garantit que les fichiers .env sont lus avant d'évaluer cette configuration.
+// Charger les variables d'environnement
 loadEnvConfig(process.cwd());
 
 interface FilesPattern {
@@ -11,15 +11,17 @@ interface FilesPattern {
   pathname: string;
 }
 
-/**
- * Hôte des fichiers (images, PDF) servis par le stockage cloud.
- */
 function filesRemotePatterns(): FilesPattern[] {
   const raw = process.env.NEXT_PUBLIC_FILES_URL;
+
   if (!raw) return [];
 
   try {
     const url = new URL(raw);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      return [];
+    }
 
     return [
       {
@@ -38,8 +40,8 @@ const remotePatterns = filesRemotePatterns();
 
 console.info(
   remotePatterns.length > 0
-    ? `[next.config] images distantes autorisées : ${remotePatterns.map((p) => `${p.protocol}://${p.hostname}`).join(", ")}`
-    : "[next.config] ⚠ NEXT_PUBLIC_FILES_URL est absente ou invalide.",
+    ? `[next.config] Images distantes autorisées : ${remotePatterns.map((p) => `${p.protocol}://${p.hostname}`).join(", ")}`
+    : "[next.config] NEXT_PUBLIC_FILES_URL absente ou invalide.",
 );
 
 const securityHeaders = [
@@ -48,7 +50,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=()",
   },
   {
     key: "Strict-Transport-Security",
@@ -56,36 +58,25 @@ const securityHeaders = [
   },
 ];
 
-// Static Export uniquement en production
-const isProduction = process.env.NODE_ENV === "production";
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   poweredByHeader: false,
 
-  ...(isProduction && {
-    output: "export",
-    trailingSlash: true,
-  }),
+  trailingSlash: true,
 
   images: {
     remotePatterns,
-    unoptimized: isProduction,
   },
 
-  // Les headers restent actifs en développement.
-  // En production statique, ils seront configurés dans Nginx.
-  ...(!isProduction && {
-    async headers() {
-      return [
-        {
-          source: "/:path*",
-          headers: securityHeaders,
-        },
-      ];
-    },
-  }),
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
