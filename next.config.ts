@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   ...(isProduction && {
-    output: "export",
+    // output: "export",
     trailingSlash: true,
   }),
 
