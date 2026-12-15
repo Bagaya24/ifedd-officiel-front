@@ -36,7 +36,7 @@ export function SubscribeForm({ tone = "light" }: { readonly tone?: "light" | "d
 
     return (
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                     type="email"
                     value={email}
@@ -44,7 +44,7 @@ export function SubscribeForm({ tone = "light" }: { readonly tone?: "light" | "d
                     placeholder="Votre e-mail"
                     aria-label="Votre e-mail"
                     className={cn(
-                        "h-12 min-w-0 flex-1 rounded-full border px-5 text-base outline-none transition focus:ring-4 motion-reduce:transition-none",
+                        "h-12 w-full min-w-0 rounded-full border px-5 text-base outline-none transition focus:ring-4 motion-reduce:transition-none sm:flex-1",
                         tone === "dark"
                             ? "border-white/15 bg-white/10 text-white placeholder:text-white/50 focus:border-sun focus:ring-sun/15"
                             : "border-slate-200 bg-white text-navy-950 placeholder:text-slate-400 focus:border-brand-500 focus:ring-brand-500/15",
@@ -54,7 +54,7 @@ export function SubscribeForm({ tone = "light" }: { readonly tone?: "light" | "d
                     type="submit"
                     disabled={pending}
                     className={cn(
-                        "inline-flex h-12 shrink-0 items-center rounded-full px-6 text-base font-semibold transition-colors disabled:opacity-60 motion-reduce:transition-none",
+                        "inline-flex h-12 w-full shrink-0 items-center justify-center rounded-full px-6 text-base font-semibold transition-colors disabled:opacity-60 motion-reduce:transition-none sm:w-auto",
                         tone === "dark"
                             ? "bg-sun text-navy-950 hover:bg-sun/90"
                             : "bg-navy-950 text-white hover:bg-brand-700",
@@ -65,6 +65,7 @@ export function SubscribeForm({ tone = "light" }: { readonly tone?: "light" | "d
             </div>
             {status.message && (
                 <p
+                role="status"
                     className={cn(
                         "text-sm",
                         tone === "dark"

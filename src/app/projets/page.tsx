@@ -16,7 +16,7 @@ export const revalidate = 300;
 
 export const metadata = buildMetadata({
     title: "Projets",
-    description: "Les projets menés par l’IFEDD en République démocratique du Congo.",
+    description: "Les projets menés par IFEDD en République démocratique du Congo.",
     path: "/projets",
 });
 
@@ -63,7 +63,7 @@ export default async function ProjetsPage({
                             <EmptyState
                                 icon={<SquaresFourIcon size={30} weight="duotone" aria-hidden="true" />}
                                 title="Aucun projet publié pour l’instant"
-                                description="Les projets de l’IFEDD apparaîtront ici dès leur publication."
+                                description="Les projets de IFEDD apparaîtront ici dès leur publication."
                             />
                         ) : (
                             <EmptyState

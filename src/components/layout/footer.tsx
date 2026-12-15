@@ -172,7 +172,7 @@ export function Footer() {
                     <div className="border-t border-white/10 py-10">
                         <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
                             <div>
-                                <h3 className="text-xl font-semibold">Rester informé</h3>
+                                <h3 className="text-xl font-semibold">Restez informé</h3>
                                 <p className="mt-2 text-sm leading-relaxed text-white/70">
                                     Recevez nos actualités, projets et offres d’emploi directement par e-mail.
                                 </p>
